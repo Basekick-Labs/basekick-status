@@ -39,22 +39,28 @@ export default async function Page() {
     <>
       {/* Reload once a minute, as the checks run. */}
       <meta httpEquiv="refresh" content="60" />
+      <script
+        type="application/ld+json"
+        // Structured data for search: the page and who publishes it.
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(status.generatedAt)) }}
+      />
       <Header />
       <main className="flex-1">
         <section className="relative">
           <div aria-hidden="true" className="sky-wash pointer-events-none absolute inset-0 -top-16" />
           <div aria-hidden="true" className="dot-field pointer-events-none absolute inset-x-0 -top-16 h-[420px]" />
           <div className="relative mx-auto max-w-4xl px-4 pb-10 pt-14 sm:px-6 md:pt-20">
-            <p className="mb-4 flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.16em] text-accent">
+            {/* A stable h1 for search; the banner below changes with the state. */}
+            <h1 className="mb-4 flex items-center gap-2.5 font-mono text-xs uppercase tracking-[0.16em] text-accent">
               <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-accent" />
-              System status
-            </p>
+              Basekick system status
+            </h1>
             <div className={`card flex items-center gap-4 border px-5 py-5 sm:px-7 sm:py-6 ${o.ring}`} role="status">
               <span aria-hidden="true" className={`h-3.5 w-3.5 shrink-0 rounded-full ${o.dot}`} />
               <div className="min-w-0">
-                <h1 className="text-balance text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-[1.9rem]">
+                <p className="text-balance text-2xl font-semibold tracking-[-0.03em] text-ink sm:text-[1.9rem]">
                   {status.unavailable ? 'Status data is unavailable right now' : o.title}
-                </h1>
+                </p>
                 <p className="mt-1 text-sm text-muted">
                   Checked every minute · updated {timeFmt.format(generated)} UTC
                 </p>
@@ -315,6 +321,28 @@ function Footer() {
       </div>
     </footer>
   )
+}
+
+function jsonLd(dateModified: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    '@id': 'https://status.basekick.ai/#page',
+    url: 'https://status.basekick.ai/',
+    name: 'Basekick status',
+    description:
+      'Live status and 90-day uptime for the Basekick control plane (API and dashboard) and the St. Louis region, checked every minute.',
+    inLanguage: 'en',
+    dateModified,
+    isPartOf: { '@type': 'WebSite', name: 'Basekick', url: 'https://basekick.ai' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Basekick',
+      url: 'https://basekick.ai',
+      logo: 'https://status.basekick.ai/brand/basekick-app-icon.svg',
+      sameAs: ['https://github.com/Basekick-Labs'],
+    },
+  }
 }
 
 function pct(r: number): string {
