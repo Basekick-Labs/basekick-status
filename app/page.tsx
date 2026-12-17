@@ -339,7 +339,7 @@ function jsonLd(dateModified: string) {
       '@type': 'Organization',
       name: 'Basekick',
       url: 'https://basekick.ai',
-      logo: 'https://status.basekick.ai/brand/basekick-app-icon.svg',
+      logo: 'https://basekick.ai/brand/basekick-app-icon.svg',
       sameAs: ['https://github.com/Basekick-Labs'],
     },
   }

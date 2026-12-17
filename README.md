@@ -25,6 +25,12 @@ UPDATE incidents SET resolved_at = now() WHERE id = 1;
 
 The page gets a new group with its own Apps row. The check ID is `<region>-apps`, and stored rows are keyed by it.
 
+## Build yours on Basekick
+
+This page is a small Next.js app, a Postgres and a task that runs every minute. Your coding agent can ship the same on Basekick: apps, Postgres and scheduled tasks, from the CLI or its MCP server.
+
+**[Get early access at basekick.ai](https://basekick.ai/#early-access)**, then read [the docs](https://basekick.ai/docs) to deploy your first app.
+
 ## Run locally
 
 ```sh

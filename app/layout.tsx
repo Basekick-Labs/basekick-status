@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono, JetBrains_Mono } from 'next/font/google'
+import { requestOrigin } from '@/lib/origin'
 import './globals.css'
 
 const geist = Geist({ subsets: ['latin', 'latin-ext'], variable: '--font-geist', display: 'swap' })
@@ -12,13 +13,18 @@ const TITLE = 'Basekick status'
 const DESCRIPTION =
   'Is Basekick up? Live status and 90-day uptime for the Basekick control plane (API and dashboard) and every region it runs in, checked every minute.'
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+// Absolute URLs (og:image) use the host that served the page, so share
+// previews work on the app's own URL as well as on status.basekick.ai.
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...metadata, metadataBase: await requestOrigin(SITE) }
+}
+
+const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   applicationName: 'Basekick status',
   keywords: ['Basekick status', 'Basekick uptime', 'Basekick outage', 'is Basekick down', 'Basekick incidents'],
-  alternates: { canonical: '/' },
+  alternates: { canonical: SITE },
   robots: { index: true, follow: true },
   icons: { icon: '/brand/favicon.svg' },
   openGraph: {
