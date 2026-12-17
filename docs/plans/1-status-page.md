@@ -33,7 +33,13 @@ Each check runs once a minute. The targets are built in, with no env.
 | Dashboard | `GET https://cloud.basekick.ai/login` | 200 |
 | Apps (St. Louis) | `GET https://<the app's own stl hostname>/healthz` through the public edge | 200 |
 
-A check fails on a timeout, a connection error or any other status. Every check records its latency.
+Each check has three results (coordinator, 2026-12-17):
+
+- **up:** the expected status.
+- **down:** a 5xx, a timeout, a TLS or connection error, or any other status. A 404 never counts as up.
+- **unknown:** a 403, or a `cf-mitigated` header (Cloudflare challenged the probe). These minutes count as not measured, so a WAF change shows up as itself and never as an outage.
+
+Every request sends `User-Agent: basekick-status/1` and records its latency. The St. Louis check covers the edge and the app together, so it can't tell an edge failure from an app failure. That is what "St. Louis is up" should mean.
 
 ### The page
 
@@ -44,7 +50,7 @@ A check fails on a timeout, a connection error or any other status. Every check 
 - **History:** it starts on the day the checks start, with no backfill.
 - **Incidents:** rows in `incidents` (title, body, impact, start, end, components), written by the owner or the coordinator with `psql`. The page lists the last 14 days. With no rows, it shows "No incidents reported".
 - **Labels:** public labels are "Control plane", "API", "Dashboard", "St. Louis" and "Apps". No host names, IPs or internal hostnames appear anywhere.
-- **Retention:** each probe call deletes `checks` rows older than 95 days.
+- **Retention:** each probe call deletes `checks` rows older than 95 days. That caps the table at about 410k rows: 3 a minute for 95 days.
 
 ## Deploy
 
@@ -62,6 +68,12 @@ A check fails on a timeout, a connection error or any other status. Every check 
 ## What the owner clicks in Cloudflare
 
 Only the DNS records that `domain_add` returns: an ownership TXT, a certificate CNAME and the traffic CNAME, all DNS only.
+
+## Deployed (2026-12-17)
+
+- **App:** `status` (`app_01ma2m1d6qzf6n47jr1ttzdpvs`), small, built from this repo. Its URL is https://status-8qit.stl.basekick.dev.
+- **Database:** `status-db` (`db_01ma2m1e5py36grhn5xg0qvxvb`), small, internal only, attached as `DATABASE_URL`.
+- **Task:** `probe` (`tsk_01ma2mb8w160kawqjd19xb3y83`), `* * * * *`, http. Its first run at 18:32Z succeeded with 200.
 
 ## Out of scope
 
