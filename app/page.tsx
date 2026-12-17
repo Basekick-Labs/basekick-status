@@ -294,7 +294,11 @@ function Footer() {
         <div>
           <Logo dark />
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/60">
-            Deploy anything your agent builds. Questions about an incident?{' '}
+            This page runs on Basekick: one app, one Postgres and a task every minute.{' '}
+            <a href="https://basekick.ai" className="text-mint hover:text-white">
+              Deploy yours
+            </a>
+            . Questions about an incident?{' '}
             <a href="https://basekick.ai/docs/support" className="text-mint hover:text-white">
               Contact support
             </a>
