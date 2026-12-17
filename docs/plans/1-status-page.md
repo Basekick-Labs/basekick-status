@@ -68,11 +68,20 @@ Every request sends `User-Agent: basekick-status/1` and records its latency. The
 
    Each step is a dry run first.
 3. **Fixtures:** none in production. The page renders only real checks. A local `STATUS_FIXTURE=1` exists for development screenshots only.
-4. **Domain:** `domain_add status.basekick.ai` comes last, only once real checks are flowing. The owner sets the TXT and CNAME records in Cloudflare, DNS only, not proxied.
+4. **Domain:** `domain_add status.basekick.ai` is refused by design: no org, ours included, may claim a basekick.ai or basekick.dev name (`ourDomain` in bkapi's `internal/apps/domains.go`). The coordinator ruled out widening that guard. **The owner's call (2026-12-17): a Cloudflare redirect for now.** The real path is decided later; the coordinator recommends a small free Worker that proxies the app and serves the last good page when St. Louis is down.
 
-## What the owner clicks in Cloudflare
+## What the owner clicks in Cloudflare (basekick.ai zone, free plan)
 
-Only the DNS records that `domain_add` returns: an ownership TXT, a certificate CNAME and the traffic CNAME, all DNS only.
+1. **DNS → Add record:**
+   - Type `AAAA`, name `status`, IPv6 `100::`, **Proxied** (orange cloud).
+   - The address is a placeholder that never receives traffic: the rule below answers first.
+2. **Rules → Redirect Rules → Create rule** ("status page"):
+   - **When:** custom filter expression, `http.host eq "status.basekick.ai"`.
+   - **Then:**
+     - Dynamic, expression `concat("https://status-8qit.stl.basekick.dev", http.request.uri.path)`.
+     - Status **302**: temporary, so browsers don't keep it once the real path lands.
+     - **Preserve query string** on.
+3. **Check:** `curl -sI https://status.basekick.ai/` should answer 302 with `location: https://status-8qit.stl.basekick.dev/`.
 
 ## Deployed (2026-12-17)
 
