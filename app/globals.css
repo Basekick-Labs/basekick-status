@@ -1,0 +1,63 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Status colours, beside the Aurora field palette: green is the site's
+   accent; amber and red are muted to sit with forest and sky. */
+@theme {
+  --color-up: #487f48;
+  --color-up-soft: #9bc79f;
+  --color-warn: #b7801b;
+  --color-warn-soft: #f4e6c8;
+  --color-down: #b4442f;
+  --color-down-soft: #f6dcd5;
+  --color-none: #dde6da;
+}
+
+/* Faint dot matrix behind the hero: the LED motif at rest (as basekick.ai). */
+.dot-field {
+  background-image: radial-gradient(rgb(72 127 72 / 0.16) 1.2px, transparent 1.3px);
+  background-size: 13px 13px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 35%, black 25%, transparent 75%);
+}
+
+/* Sky wash at the top of the page. */
+.sky-wash {
+  background:
+    radial-gradient(60% 55% at 78% 0%, rgb(138 174 219 / 0.32), transparent 70%),
+    radial-gradient(45% 45% at 10% 10%, rgb(155 199 159 / 0.22), transparent 70%);
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+/* The day bars: LEDs in a row. A bar's tooltip shows on hover and focus. */
+.day {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  border-radius: 3px;
+  outline-offset: 1px;
+}
+.day > .tip {
+  display: none;
+}
+.day:hover > .tip,
+.day:focus-visible > .tip {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

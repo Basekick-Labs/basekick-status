@@ -1,0 +1,71 @@
+# Status page at status.basekick.ai
+
+## Goal
+
+A public status page that looks like basekick.ai and reports:
+
+- **Control plane:** the API (`api.basekick.ai`) and the dashboard (`cloud.basekick.ai`).
+- **St. Louis region:** apps served through the edge. It is the only region today.
+
+For each component the page shows its current state, uptime over 90 days with one bar per day, and any incident notes.
+
+## Decision (owner, 2026-12-17)
+
+**Everything runs on Basekick, as dogfood.** The coordinator recommended a Cloudflare Worker with D1, off-platform. The owner chose Basekick knowing the trade-off: a St. Louis outage takes down both the page and the checks. **obs-arc is not read:** it has no reachability series, and it stays internal (INV-092, INV-107).
+
+## Shape
+
+Project `status` (`prj_01ma2kj0qt0ac9m3xfyates2zt`) in the owner's org.
+
+| Piece | What | Cost |
+|---|---|---|
+| App `status` | Next.js 16 (standalone) using basekick.ai's tokens, fonts, logo and header/footer treatment. It serves `/` (the page) and `/healthz`. | small plan |
+| Postgres `status-db` (small) | `checks`, one row per check, and `incidents` | $5/mo |
+| http task `probe`, `* * * * *` | Calls `POST /_basekick/probe` on the app, signed per `tasks.mdx` (HMAC over v1, app ID, POST, path, run ID, time; ±5 min; run IDs remembered for 10 min). The app runs the checks in parallel with a 10 s timeout each and writes the rows. | $1/mo |
+
+### Checks
+
+Each check runs once a minute. The targets are built in, with no env.
+
+| Component | Request | "Up" means |
+|---|---|---|
+| API | `GET https://api.basekick.ai/v1/whoami`, no token | 401 (the API answered) |
+| Dashboard | `GET https://cloud.basekick.ai/login` | 200 |
+| Apps (St. Louis) | `GET https://<the app's own stl hostname>/healthz` through the public edge | 200 |
+
+A check fails on a timeout, a connection error or any other status. Every check records its latency.
+
+### The page
+
+- **Data:** every view reads a rollup cached in memory for 30 s, so a page view queries Postgres at most twice a minute.
+- **Overall banner:** "All systems operational", "Degraded" or "Outage", taken from the newest check of each component.
+- **Freshness:** a component whose newest check is older than 3 minutes shows "No recent data" (grey), never green.
+- **90 days:** one bar per day for each component, with uptime = ok minutes / checked minutes. A day without checks is "no data" (grey). Its tooltip says how many minutes were measured (for example "1,380 of 1,440 minutes checked"), so a gap never reads as uptime.
+- **History:** it starts on the day the checks start, with no backfill.
+- **Incidents:** rows in `incidents` (title, body, impact, start, end, components), written by the owner or the coordinator with `psql`. The page lists the last 14 days. With no rows, it shows "No incidents reported".
+- **Labels:** public labels are "Control plane", "API", "Dashboard", "St. Louis" and "Apps". No host names, IPs or internal hostnames appear anywhere.
+- **Retention:** each probe call deletes `checks` rows older than 95 days.
+
+## Deploy
+
+1. **Repo:** a public `Basekick-Labs/basekick-status`, since `app deploy --repo` is public-only today. It holds no secrets or infrastructure details. Created after the owner OKs it.
+2. **Order:**
+   1. `app create` from a public listening image, then `app deploy --repo`.
+   2. `db create` `status-db`.
+   3. `db attach` it as `DATABASE_URL`.
+   4. `task create` `probe`.
+
+   Each step is a dry run first.
+3. **Fixtures:** none in production. The page renders only real checks. A local `STATUS_FIXTURE=1` exists for development screenshots only.
+4. **Domain:** `domain_add status.basekick.ai` comes last, only once real checks are flowing. The owner sets the TXT and CNAME records in Cloudflare, DNS only, not proxied.
+
+## What the owner clicks in Cloudflare
+
+Only the DNS records that `domain_add` returns: an ownership TXT, a certificate CNAME and the traffic CNAME, all DNS only.
+
+## Out of scope
+
+- Probes from a second vantage point.
+- Subscriptions, email or RSS.
+- An incident admin UI.
+- Database and build components.
