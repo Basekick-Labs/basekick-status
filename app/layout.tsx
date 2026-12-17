@@ -10,7 +10,7 @@ const wordmark = JetBrains_Mono({ subsets: ['latin'], weight: '700', variable: '
 const SITE = 'https://status.basekick.ai'
 const TITLE = 'Basekick status'
 const DESCRIPTION =
-  'Is Basekick up? Live status and 90-day uptime for the Basekick control plane (API and dashboard) and the St. Louis region, checked every minute.'
+  'Is Basekick up? Live status and 90-day uptime for the Basekick control plane (API and dashboard) and every region it runs in, checked every minute.'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   icons: { icon: '/brand/favicon.svg' },
   openGraph: {
     title: TITLE,
-    description: 'The control plane and the St. Louis region, checked every minute.',
+    description: 'The control plane and every region, checked every minute.',
     url: SITE,
     siteName: 'Basekick',
     type: 'website',
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: TITLE,
-    description: 'The control plane and the St. Louis region, checked every minute.',
+    description: 'The control plane and every region, checked every minute.',
   },
 }
 

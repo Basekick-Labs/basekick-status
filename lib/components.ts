@@ -23,7 +23,16 @@ export type Component = {
   upStatus: number
 }
 
-export type GroupId = 'control-plane' | 'stl'
+export type GroupId = string
+
+/**
+ * The regions, in the order the page lists them. Adding one is one entry
+ * here: its Apps check reads `/healthz` on a status app deployed in that
+ * region, at the URL in `appsUrlEnv`.
+ */
+export const REGIONS: { id: string; name: string; location: string; appsUrlEnv: string }[] = [
+  { id: 'stl', name: 'St. Louis', location: 'St. Louis, Missouri', appsUrlEnv: 'STATUS_APPS_URL' },
+]
 
 export const GROUPS: { id: GroupId; name: string; description: string }[] = [
   {
@@ -31,11 +40,11 @@ export const GROUPS: { id: GroupId; name: string; description: string }[] = [
     name: 'Control plane',
     description: 'The API (what the CLI and MCP server call) and the dashboard.',
   },
-  {
-    id: 'stl',
-    name: 'St. Louis',
-    description: 'St. Louis, Missouri: where apps, databases and builds run.',
-  },
+  ...REGIONS.map((r) => ({
+    id: r.id,
+    name: r.name,
+    description: `${r.location}: where apps, databases and builds run.`,
+  })),
 ]
 
 export const COMPONENTS: Component[] = [
@@ -56,17 +65,20 @@ export const COMPONENTS: Component[] = [
     url: () => 'https://cloud.basekick.ai/login',
     upStatus: 200,
   },
-  {
-    id: 'stl-apps',
-    group: 'stl',
-    name: 'Apps',
-    description: 'Apps served through the region’s edge',
-    // This app's own public hostname, through the edge: it measures the edge
-    // and an app together, and can't tell one failure from the other.
-    url: () => {
-      const base = process.env.STATUS_APPS_URL
-      return base ? new URL('/healthz', base).toString() : null
-    },
-    upStatus: 200,
-  },
+  // Each region's apps, through its public edge: it measures the edge and an
+  // app together, and can't tell one failure from the other. The ID
+  // (`<region>-apps`) keys stored rows: never rename it.
+  ...REGIONS.map(
+    (r): Component => ({
+      id: `${r.id}-apps`,
+      group: r.id,
+      name: 'Apps',
+      description: 'Apps served through the region’s edge',
+      url: () => {
+        const base = process.env[r.appsUrlEnv]
+        return base ? new URL('/healthz', base).toString() : null
+      },
+      upStatus: 200,
+    }),
+  ),
 ]

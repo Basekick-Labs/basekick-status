@@ -151,7 +151,7 @@ export async function renderOgImage() {
             Is Basekick up?
           </div>
           <div style={{ marginTop: 22, fontSize: 30, lineHeight: 1.3, color: '#3b5044' }}>
-            The control plane and the St. Louis region, checked every minute.
+            The control plane and every region, checked every minute.
           </div>
 
           <div
@@ -196,11 +196,11 @@ export async function renderOgImage() {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               <div style={{ width: 14, height: 14, borderRadius: 14, background: '#487F48' }} />
-              <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em' }}>Control plane · St. Louis</div>
+              <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: '-0.02em' }}>Control plane · Regions</div>
             </div>
             <Bars label="API" />
             <Bars label="Dashboard" />
-            <Bars label="Apps" />
+            <Bars label="Regions" />
           </div>
         </div>
       </div>
