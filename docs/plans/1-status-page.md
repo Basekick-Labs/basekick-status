@@ -44,7 +44,12 @@ Every request sends `User-Agent: basekick-status/1` and records its latency. The
 ### The page
 
 - **Data:** every view reads a rollup cached in memory for 30 s, so a page view queries Postgres at most twice a minute.
-- **Overall banner:** "All systems operational", "Degraded" or "Outage", taken from the newest check of each component.
+- **Overall banner:** taken from the newest check of each component:
+  - "All systems operational": every component up.
+  - "Partial outage": some down.
+  - "Major outage": all down.
+  - "Some checks have no recent data": none down, some stale.
+  - "No recent data": nothing measured.
 - **Freshness:** a component whose newest check is older than 3 minutes shows "No recent data" (grey), never green.
 - **90 days:** one bar per day for each component, with uptime = ok minutes / checked minutes. A day without checks is "no data" (grey). Its tooltip says how many minutes were measured (for example "1,380 of 1,440 minutes checked"), so a gap never reads as uptime.
 - **History:** it starts on the day the checks start, with no backfill.
